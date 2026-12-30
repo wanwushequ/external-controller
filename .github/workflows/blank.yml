@@ -1,5 +1,6 @@
-# 每天拉取 6 个 Clash 面板的默认/完整版，解压提交到本仓库根目录下各自的文件夹。
-# 每个文件夹内同时保留 zip 原文件、解压后的全部文件和 VERSION.txt，
+# 每天拉取 8 个控制面板的默认/完整版，解压提交到本仓库根目录下各自的文件夹。
+# 每个文件夹内同时保留 zip 原文件、解压后的全部文件、VERSION.txt 和上游 LICENSE
+# （构建产物本身不带 LICENSE，MIT/GPL 要求副本包含版权与许可声明，故每次同步时补拉），
 # 开启 GitHub Pages 后即可通过 https://<user>.github.io/<repo>/<文件夹>/ 直接访问。
 # 放到目标仓库的 .github/workflows/update-panels.yml 即可。
 name: Update panels
@@ -27,6 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/update_panels.py <<'PY'
+          import base64
           import hashlib
           import json
           import os
@@ -39,13 +41,17 @@ jobs:
           # folder: 本仓库根目录下的文件夹名
           # kind=branch : 拉 gh-pages 分支的 zip（该项目 release 没有面板 zip 资产）
           # kind=release: 拉最新正式 release 里名为 asset 的 zip（默认/完整版）
+          # license_repo 缺省为 repo 本身；Yacd-meta 仓库没有 LICENSE 文件
+          # （package.json 声明 MIT，fork 自 haishanh/yacd），故取上游 yacd 的 LICENSE。
           PROJECTS = [
               {"folder": "metacubexd",     "repo": "MetaCubeX/metacubexd",    "kind": "branch",  "branch": "gh-pages"},
               {"folder": "zashboard",      "repo": "Zephyruso/zashboard",     "kind": "release", "asset": "dist.zip"},
-              {"folder": "Yacd-meta",      "repo": "MetaCubeX/Yacd-meta",     "kind": "branch",  "branch": "gh-pages"},
+              {"folder": "Yacd-meta",      "repo": "MetaCubeX/Yacd-meta",     "kind": "branch",  "branch": "gh-pages", "license_repo": "haishanh/yacd"},
               {"folder": "Razord-meta",    "repo": "MetaCubeX/Razord-meta",   "kind": "branch",  "branch": "gh-pages"},
               {"folder": "yacd",           "repo": "haishanh/yacd",           "kind": "branch",  "branch": "gh-pages"},
               {"folder": "zashboard-fork", "repo": "Starfie1d1272/zashboard", "kind": "release", "asset": "dist.zip"},
+              {"folder": "sing-box-dashboard", "repo": "SagerNet/sing-box-dashboard", "kind": "branch", "branch": "gh-pages", "license": "GPL-3.0-or-later"},
+              {"folder": "miboard",        "repo": "blagodaren/miboard",      "kind": "release", "asset": "dist.zip"},
           ]
           MAX_ATTEMPTS = 3
           TOKEN = os.environ.get("GH_TOKEN", "")
@@ -88,6 +94,17 @@ jobs:
               req = urllib.request.Request(url, headers={"User-Agent": "update-panels-workflow"})
               with urllib.request.urlopen(req, timeout=180) as resp, open(dest, "wb") as f:
                   shutil.copyfileobj(resp, f, length=1024 * 256)
+
+          def fetch_license(project):
+              """从上游仓库拉 LICENSE 原文，返回 (文本, 来源仓库)。拉不到就抛错，
+              该项目本次不更新、旧文件保留，避免公开托管缺版权/许可声明。"""
+              repo = project.get("license_repo", project["repo"])
+              data = api_get(f"/repos/{repo}/license")
+              text = base64.b64decode(data["content"]).decode("utf-8")
+              if ("Permission is hereby granted" not in text
+                      and "GNU General Public License" not in text):
+                  raise RuntimeError(f"LICENSE from {repo} does not look like MIT/GPL text")
+              return text, repo
 
           def verify_and_extract(zip_path, staging, expected_size, expected_sha256):
               """校验大小/SHA256/zip 完整性，解压到 staging，返回 zip 的 SHA256。"""
@@ -135,6 +152,8 @@ jobs:
                       download(url, zip_path)
                       staging = tmp / "extracted"
                       actual_sha256 = verify_and_extract(zip_path, staging, size, sha256)
+                      license_text, license_repo = fetch_license(project)
+                      (staging / "LICENSE").write_text(license_text, encoding="utf-8")
                       # 全部校验通过后才替换旧目录，失败时旧文件原样保留
                       shutil.rmtree(folder, ignore_errors=True)
                       shutil.move(str(staging), str(folder))
@@ -145,7 +164,8 @@ jobs:
                           f"version: {version}\n"
                           f"download: {url}\n"
                           f"zip: {zip_name}\n"
-                          f"zip_sha256: {actual_sha256}\n",
+                          f"zip_sha256: {actual_sha256}\n"
+                          f"license: {project.get('license', 'MIT')} (LICENSE from https://github.com/{license_repo})\n",
                           encoding="utf-8",
                       )
                       print(f"[ok] {project['folder']} {version} (attempt {attempt})")
@@ -182,7 +202,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork; do
+          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard; do
             [ -e "$p" ] && git add -A -- "$p"
           done
           if git diff --cached --quiet; then
