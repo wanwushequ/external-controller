@@ -1,0 +1,216 @@
+# 每天拉取 6 个 Clash 面板的默认/完整版，解压提交到本仓库根目录下各自的文件夹。
+# 每个文件夹内同时保留 zip 原文件、解压后的全部文件和 VERSION.txt，
+# 开启 GitHub Pages 后即可通过 https://<user>.github.io/<repo>/<文件夹>/ 直接访问。
+# 放到目标仓库的 .github/workflows/update-panels.yml 即可。
+name: Update panels
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-panels
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download, verify and extract panels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/update_panels.py <<'PY'
+          import hashlib
+          import json
+          import os
+          import shutil
+          import time
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          # folder: 本仓库根目录下的文件夹名
+          # kind=branch : 拉 gh-pages 分支的 zip（该项目 release 没有面板 zip 资产）
+          # kind=release: 拉最新正式 release 里名为 asset 的 zip（默认/完整版）
+          PROJECTS = [
+              {"folder": "metacubexd",     "repo": "MetaCubeX/metacubexd",    "kind": "branch",  "branch": "gh-pages"},
+              {"folder": "zashboard",      "repo": "Zephyruso/zashboard",     "kind": "release", "asset": "dist.zip"},
+              {"folder": "Yacd-meta",      "repo": "MetaCubeX/Yacd-meta",     "kind": "branch",  "branch": "gh-pages"},
+              {"folder": "Razord-meta",    "repo": "MetaCubeX/Razord-meta",   "kind": "branch",  "branch": "gh-pages"},
+              {"folder": "yacd",           "repo": "haishanh/yacd",           "kind": "branch",  "branch": "gh-pages"},
+              {"folder": "zashboard-fork", "repo": "Starfie1d1272/zashboard", "kind": "release", "asset": "dist.zip"},
+          ]
+          MAX_ATTEMPTS = 3
+          TOKEN = os.environ.get("GH_TOKEN", "")
+
+          def api_get(path):
+              req = urllib.request.Request(
+                  f"https://api.github.com{path}",
+                  headers={
+                      "User-Agent": "update-panels-workflow",
+                      "Accept": "application/vnd.github+json",
+                      **({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}),
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  return json.load(resp)
+
+          def resolve(project):
+              """返回 (version, download_url, zip_name, expected_size, expected_sha256)。"""
+              repo = project["repo"]
+              if project["kind"] == "branch":
+                  branch = project["branch"]
+                  data = api_get(f"/repos/{repo}/branches/{branch}")
+                  sha = data["commit"]["sha"]
+                  url = f"https://github.com/{repo}/archive/refs/heads/{branch}.zip"
+                  return f"{branch}@{sha[:7]}", url, f"{branch}.zip", None, None
+              # release: 取最新一个非草稿、非预发布、且带目标资产的 release
+              # （避免 fork 仓库里 recorder 之类其他产品的 release 抢占 latest）
+              for rel in api_get(f"/repos/{repo}/releases?per_page=20"):
+                  if rel.get("draft") or rel.get("prerelease"):
+                      continue
+                  for asset in rel.get("assets", []):
+                      if asset["name"] == project["asset"]:
+                          digest = asset.get("digest") or ""
+                          sha256 = digest.removeprefix("sha256:") or None
+                          return (rel["tag_name"], asset["browser_download_url"],
+                                  asset["name"], asset.get("size"), sha256)
+              raise RuntimeError(f"no release with asset {project['asset']!r} found")
+
+          def download(url, dest):
+              req = urllib.request.Request(url, headers={"User-Agent": "update-panels-workflow"})
+              with urllib.request.urlopen(req, timeout=180) as resp, open(dest, "wb") as f:
+                  shutil.copyfileobj(resp, f, length=1024 * 256)
+
+          def verify_and_extract(zip_path, staging, expected_size, expected_sha256):
+              """校验大小/SHA256/zip 完整性，解压到 staging，返回 zip 的 SHA256。"""
+              data_size = zip_path.stat().st_size
+              if expected_size is not None and data_size != expected_size:
+                  raise RuntimeError(f"size mismatch: got {data_size}, expected {expected_size}")
+              sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+              if expected_sha256 and sha256 != expected_sha256:
+                  raise RuntimeError(f"sha256 mismatch: got {sha256}, expected {expected_sha256}")
+              with zipfile.ZipFile(zip_path) as zf:
+                  bad = zf.testzip()
+                  if bad is not None:
+                      raise RuntimeError(f"zip integrity check failed at {bad!r}")
+                  names = [n for n in zf.namelist() if not n.endswith("/")]
+                  if not names:
+                      raise RuntimeError("zip is empty")
+                  # 所有文件都在同一个顶层目录下时剥掉它
+                  # （gh-pages.zip 是 <repo>-gh-pages/，dist.zip 是 dist/），
+                  # 这样 index.html 直接落在项目文件夹根部，Pages 路径可直接访问。
+                  tops = {n.split("/", 1)[0] for n in names}
+                  strip = tops.pop() + "/" if len(tops) == 1 and all("/" in n for n in names) else ""
+                  rel_names = [n[len(strip):] for n in names]
+                  if "index.html" not in rel_names:
+                      raise RuntimeError("index.html not found at panel root")
+                  staging.mkdir(parents=True)
+                  for info, rel in zip((i for i in zf.infolist() if not i.is_dir()), rel_names):
+                      target = (staging / rel).resolve()
+                      if not str(target).startswith(str(staging.resolve()) + os.sep):
+                          raise RuntimeError(f"unsafe path in zip: {info.filename!r}")
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(info) as src, open(target, "wb") as dst:
+                          shutil.copyfileobj(src, dst)
+              return sha256
+
+          def update_one(project):
+              folder = Path(project["folder"])
+              last_error = None
+              for attempt in range(1, MAX_ATTEMPTS + 1):
+                  tmp = Path(f"/tmp/panel-{project['folder']}")
+                  shutil.rmtree(tmp, ignore_errors=True)
+                  tmp.mkdir(parents=True)
+                  try:
+                      version, url, zip_name, size, sha256 = resolve(project)
+                      zip_path = tmp / zip_name
+                      download(url, zip_path)
+                      staging = tmp / "extracted"
+                      actual_sha256 = verify_and_extract(zip_path, staging, size, sha256)
+                      # 全部校验通过后才替换旧目录，失败时旧文件原样保留
+                      shutil.rmtree(folder, ignore_errors=True)
+                      shutil.move(str(staging), str(folder))
+                      shutil.copy2(zip_path, folder / zip_name)
+                      (folder / "VERSION.txt").write_text(
+                          f"project: {project['folder']}\n"
+                          f"source: https://github.com/{project['repo']}\n"
+                          f"version: {version}\n"
+                          f"download: {url}\n"
+                          f"zip: {zip_name}\n"
+                          f"zip_sha256: {actual_sha256}\n",
+                          encoding="utf-8",
+                      )
+                      print(f"[ok] {project['folder']} {version} (attempt {attempt})")
+                      return version
+                  except Exception as e:  # 单个项目失败重试，不影响其他项目
+                      last_error = e
+                      print(f"[retry] {project['folder']} attempt {attempt}/{MAX_ATTEMPTS} failed: {e}")
+                      if attempt < MAX_ATTEMPTS:
+                          time.sleep(5 * attempt)
+                  finally:
+                      shutil.rmtree(tmp, ignore_errors=True)
+              raise RuntimeError(str(last_error))
+
+          summary, failures = [], []
+          for project in PROJECTS:
+              try:
+                  summary.append(f"{project['folder']}={update_one(project)}")
+              except Exception as e:
+                  failures.append(f"{project['folder']}: {e}")
+                  summary.append(f"{project['folder']}=FAILED")
+                  print(f"[failed] {project['folder']}: {e}")
+
+          # 根目录 .nojekyll：否则 GitHub Pages 的 Jekyll 会忽略 _nuxt 等下划线目录
+          Path(".nojekyll").touch()
+          Path("/tmp/panel-summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")
+          Path("/tmp/panel-failures.txt").write_text(
+              "".join(f + "\n" for f in failures), encoding="utf-8")
+          print("\n".join(summary))
+          PY
+          python3 /tmp/update_panels.py
+
+      - name: Commit and push if changed
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork; do
+            [ -e "$p" ] && git add -A -- "$p"
+          done
+          if git diff --cached --quiet; then
+            echo "No changes, nothing to commit."
+            exit 0
+          fi
+          DATE=$(TZ=Asia/Shanghai date +%F)
+          git commit -m "chore(panels): update $DATE" -m "$(cat /tmp/panel-summary.txt)"
+          git push
+
+      - name: Report failures
+        if: always()
+        run: |
+          {
+            echo "## Panel update summary"
+            echo '```'
+            cat /tmp/panel-summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -s /tmp/panel-failures.txt ]; then
+            echo "Failed projects (after 3 attempts each):"
+            cat /tmp/panel-failures.txt
+            {
+              echo "## Failed projects"
+              echo '```'
+              cat /tmp/panel-failures.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "All panels updated successfully."
