@@ -4,3 +4,4 @@ version: v3.31.1
 download: https://github.com/Starfie1d1272/zashboard/releases/download/v3.31.1/dist.zip
 zip: dist.zip
 zip_sha256: b31c29bea1644295944c58c330a44895058eef9d42e92c19b5f8f01120abcc49
+license: MIT (LICENSE from https://github.com/Starfie1d1272/zashboard)

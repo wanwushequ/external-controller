@@ -1,0 +1,1 @@
+import{M as e}from"./core.svelte-CzIotnc-.js";function t(t){return t===`\0unknown-proxy`?e(`analysis.unknownProxy`):t}export{t};

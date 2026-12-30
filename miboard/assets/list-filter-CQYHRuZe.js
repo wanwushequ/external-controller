@@ -1,0 +1,1 @@
+import"./core.svelte-CzIotnc-.js";import{a as e,i as t}from"./index-client-DNHYe2Je.js";import{t as n}from"./Icon-CXTuTGEP.js";var r={name:`list-filter`,size:24,node:[[`path`,{d:`M2 5h20`}],[`path`,{d:`M6 12h12`}],[`path`,{d:`M9 19h6`}]]};r.node;var i=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,o){let s=t(o,i);n(a,e(()=>s,{get icon(){return r}}))}export{a as t};

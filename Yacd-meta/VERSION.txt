@@ -4,3 +4,4 @@ version: gh-pages@077a418
 download: https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip
 zip: gh-pages.zip
 zip_sha256: a6a4fdfa4ef6711b7ccdac1f73bc62313cb8cae38d8e533434ec7fcefd722687
+license: MIT (LICENSE from https://github.com/haishanh/yacd)

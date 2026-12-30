@@ -4,3 +4,4 @@ version: gh-pages@a05df2b
 download: https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip
 zip: gh-pages.zip
 zip_sha256: 4c4f4b2fdccb80594f0b5b9f6ba2e1ba8780911835cabec31e279ff4cfc8d394
+license: MIT (LICENSE from https://github.com/MetaCubeX/metacubexd)

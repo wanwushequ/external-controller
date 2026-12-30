@@ -1,0 +1,7 @@
+project: sing-box-dashboard
+source: https://github.com/SagerNet/sing-box-dashboard
+version: gh-pages@b914f89
+download: https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip
+zip: gh-pages.zip
+zip_sha256: a3774e15e2315280e0e977d3f2f87b678486f81dccef6f287498a6b492632e9e
+license: GPL-3.0-or-later (LICENSE from https://github.com/SagerNet/sing-box-dashboard)

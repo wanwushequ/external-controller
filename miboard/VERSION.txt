@@ -1,0 +1,7 @@
+project: miboard
+source: https://github.com/blagodaren/miboard
+version: v0.2.3
+download: https://github.com/blagodaren/miboard/releases/download/v0.2.3/dist.zip
+zip: dist.zip
+zip_sha256: 3f94c4404a582a852eb7ed1a3caa943c54ae1407e81d9206589ad4a4e0d72b48
+license: MIT (LICENSE from https://github.com/blagodaren/miboard)

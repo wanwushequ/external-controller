@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IitqFDHxZwn+GYe33qYUSA4zy87x65rGSqVTuU5LZr0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self' https://unpkg.com; connect-src 'self' http: https: ws: wss:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="MIBoard — панель управления mihomo." />
+    <meta name="application-name" content="MIBoard" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>MIBoard</title>
+    <script>
+      // тема до первого кадра, чтобы не мигало
+      try {
+        var t = localStorage.getItem('miboard.theme')
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-B4TVf015.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/index-client-DNHYe2Je.js">
+    <link rel="modulepreload" crossorigin href="./assets/core.svelte-CzIotnc-.js">
+    <link rel="modulepreload" crossorigin href="./assets/Icon-CXTuTGEP.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D3CdoE1-.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

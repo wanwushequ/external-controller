@@ -4,3 +4,4 @@ version: gh-pages@197d540
 download: https://github.com/MetaCubeX/Razord-meta/archive/refs/heads/gh-pages.zip
 zip: gh-pages.zip
 zip_sha256: f70b15a8bfe5704e6dfdd4dc9e0478e1007074a2066298d622f726fd0d3500f6
+license: MIT (LICENSE from https://github.com/MetaCubeX/Razord-meta)
