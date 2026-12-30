@@ -1,0 +1,6 @@
+project: yacd
+source: https://github.com/haishanh/yacd
+version: gh-pages@09eb938
+download: https://github.com/haishanh/yacd/archive/refs/heads/gh-pages.zip
+zip: gh-pages.zip
+zip_sha256: aebbd5744b085a30bd7397c00a93edb59efdc26361bf2b059f5d36dea897ec8d
