@@ -1,0 +1,7 @@
+project: zashboard-singbox
+source: https://github.com/rainac1/zashboard
+version: v3.30.0-singbox.9
+download: https://github.com/rainac1/zashboard/releases/download/v3.30.0-singbox.9/dist.zip
+zip: dist.zip
+zip_sha256: 4564bbc324f08babaaf780c4ba2e56e7482fcc430b38be35df8cf7f2b6a4cd9d
+license: MIT (LICENSE from https://github.com/rainac1/zashboard)
