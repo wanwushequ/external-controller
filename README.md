@@ -14,5 +14,6 @@ Clash & sing-box 外部控制面板，每日自动同步上游最新版。
 | Yacd | https://external-controller.pages.dev/yacd/ | [haishanh/yacd](https://github.com/haishanh/yacd) |
 | sing-box Dashboard | https://external-controller.pages.dev/sing-box-dashboard/ | [SagerNet/sing-box-dashboard](https://github.com/SagerNet/sing-box-dashboard) |
 | SingDeck | https://external-controller.pages.dev/singdeck/ | [KnowSky404/SingDeck](https://github.com/KnowSky404/SingDeck) |
+| Zashboard SingBox | https://external-controller.pages.dev/zashboard-singbox/ | [rainac1/zashboard](https://github.com/rainac1/zashboard) |
 
 各项目版权归原作者所有
