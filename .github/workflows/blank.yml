@@ -35,6 +35,7 @@ jobs:
           import shutil
           import time
           import urllib.request
+          import tarfile
           import zipfile
           from pathlib import Path
 
@@ -53,6 +54,7 @@ jobs:
               {"folder": "sing-box-dashboard", "repo": "SagerNet/sing-box-dashboard", "kind": "branch", "branch": "gh-pages", "license": "GPL-3.0-or-later"},
               {"folder": "miboard",        "repo": "blagodaren/miboard",      "kind": "release", "asset": "dist.zip"},
               {"folder": "singdeck",       "repo": "KnowSky404/SingDeck",    "kind": "release", "asset": "singdeck.zip", "license": "AGPL-3.0-or-later"},
+              {"folder": "concord-webui",  "repo": "frankie1024/Concord-WebUI", "kind": "release", "asset": "concord-webui-static.tar.gz"},
           ]
           MAX_ATTEMPTS = 3
           TOKEN = os.environ.get("GH_TOKEN", "")
@@ -104,7 +106,7 @@ jobs:
               text = base64.b64decode(data["content"]).decode("utf-8")
               if ("Permission is hereby granted" not in text
                       and "GNU General Public License" not in text
-            and "GNU Affero General Public License" not in text):
+                      and "GNU Affero General Public License" not in text):
                   raise RuntimeError(f"LICENSE from {repo} does not look like MIT/GPL text")
               return text, repo
 
@@ -116,6 +118,26 @@ jobs:
               sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
               if expected_sha256 and sha256 != expected_sha256:
                   raise RuntimeError(f"sha256 mismatch: got {sha256}, expected {expected_sha256}")
+              if zip_path.name.endswith(".tar.gz"):
+                  with tarfile.open(zip_path, "r:gz") as tf:
+                      members = [m for m in tf.getmembers() if m.isfile()]
+                      if not members:
+                          raise RuntimeError("tar is empty")
+                      names = [m.name.lstrip("./") for m in members]
+                      tops = {n.split("/", 1)[0] for n in names}
+                      strip = tops.pop() + "/" if len(tops) == 1 and all("/" in n for n in names) else ""
+                      rel_names = [n[len(strip):] for n in names]
+                      if "index.html" not in rel_names:
+                          raise RuntimeError("index.html not found at panel root")
+                      staging.mkdir(parents=True)
+                      for member, rel in zip(members, rel_names):
+                          target = (staging / rel).resolve()
+                          if not str(target).startswith(str(staging.resolve()) + os.sep):
+                              raise RuntimeError(f"unsafe path in tar: {member.name!r}")
+                          target.parent.mkdir(parents=True, exist_ok=True)
+                          with tf.extractfile(member) as src, open(target, "wb") as dst:
+                              shutil.copyfileobj(src, dst)
+                  return sha256
               with zipfile.ZipFile(zip_path) as zf:
                   bad = zf.testzip()
                   if bad is not None:
@@ -204,7 +226,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard singdeck; do
+          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard singdeck concord-webui; do
             [ -e "$p" ] && git add -A -- "$p"
           done
           if git diff --cached --quiet; then
