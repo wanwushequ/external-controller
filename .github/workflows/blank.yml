@@ -55,6 +55,7 @@ jobs:
               {"folder": "miboard",        "repo": "blagodaren/miboard",      "kind": "release", "asset": "dist.zip"},
               {"folder": "singdeck",       "repo": "KnowSky404/SingDeck",    "kind": "release", "asset": "singdeck.zip", "license": "AGPL-3.0-or-later"},
               {"folder": "concord-webui",  "repo": "frankie1024/Concord-WebUI", "kind": "release", "asset": "concord-webui-static.tar.gz"},
+              {"folder": "zashboard-singbox", "repo": "rainac1/zashboard",     "kind": "release", "asset": "dist.zip"},
           ]
           MAX_ATTEMPTS = 3
           TOKEN = os.environ.get("GH_TOKEN", "")
@@ -226,7 +227,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard singdeck concord-webui; do
+          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard singdeck concord-webui zashboard-singbox; do
             [ -e "$p" ] && git add -A -- "$p"
           done
           if git diff --cached --quiet; then
