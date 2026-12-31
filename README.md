@@ -8,10 +8,10 @@ Clash & sing-box 外部控制面板，每日自动同步上游最新版。
 | Zashboard | https://external-controller.pages.dev/zashboard/ | [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard) |
 | Zashboard-fork | https://external-controller.pages.dev/zashboard-fork/ | [Starfie1d1272/zashboard](https://github.com/Starfie1d1272/zashboard) |
 | Yacd-meta | https://external-controller.pages.dev/Yacd-meta/ | [MetaCubeX/Yacd-meta](https://github.com/MetaCubeX/Yacd-meta) |
+| Concord FlClash | https://external-controller.pages.dev/concord-webui/ | [frankie1024/Concord-WebUI](https://github.com/frankie1024/Concord-WebUI) |
 | MIBoard | https://external-controller.pages.dev/miboard/ | [blagodaren/miboard](https://github.com/blagodaren/miboard) |
 | Razord-meta | https://external-controller.pages.dev/Razord-meta/ | [MetaCubeX/Razord-meta](https://github.com/MetaCubeX/Razord-meta) |
 | Yacd | https://external-controller.pages.dev/yacd/ | [haishanh/yacd](https://github.com/haishanh/yacd) |
-| Concord WebUI (FlClash) | https://external-controller.pages.dev/concord-webui/ | [frankie1024/Concord-WebUI](https://github.com/frankie1024/Concord-WebUI) |
 | sing-box Dashboard | https://external-controller.pages.dev/sing-box-dashboard/ | [SagerNet/sing-box-dashboard](https://github.com/SagerNet/sing-box-dashboard) |
 | SingDeck | https://external-controller.pages.dev/singdeck/ | [KnowSky404/SingDeck](https://github.com/KnowSky404/SingDeck) |
 
