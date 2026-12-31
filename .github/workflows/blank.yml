@@ -52,6 +52,7 @@ jobs:
               {"folder": "zashboard-fork", "repo": "Starfie1d1272/zashboard", "kind": "release", "asset": "dist.zip"},
               {"folder": "sing-box-dashboard", "repo": "SagerNet/sing-box-dashboard", "kind": "branch", "branch": "gh-pages", "license": "GPL-3.0-or-later"},
               {"folder": "miboard",        "repo": "blagodaren/miboard",      "kind": "release", "asset": "dist.zip"},
+              {"folder": "singdeck",       "repo": "KnowSky404/SingDeck",    "kind": "release", "asset": "singdeck.zip", "license": "AGPL-3.0-or-later"},
           ]
           MAX_ATTEMPTS = 3
           TOKEN = os.environ.get("GH_TOKEN", "")
@@ -102,7 +103,8 @@ jobs:
               data = api_get(f"/repos/{repo}/license")
               text = base64.b64decode(data["content"]).decode("utf-8")
               if ("Permission is hereby granted" not in text
-                      and "GNU General Public License" not in text):
+                      and "GNU General Public License" not in text
+            and "GNU Affero General Public License" not in text):
                   raise RuntimeError(f"LICENSE from {repo} does not look like MIT/GPL text")
               return text, repo
 
@@ -202,7 +204,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard; do
+          for p in .nojekyll metacubexd zashboard Yacd-meta Razord-meta yacd zashboard-fork sing-box-dashboard miboard singdeck; do
             [ -e "$p" ] && git add -A -- "$p"
           done
           if git diff --cached --quiet; then
