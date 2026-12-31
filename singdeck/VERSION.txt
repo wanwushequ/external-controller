@@ -1,0 +1,7 @@
+project: singdeck
+source: https://github.com/KnowSky404/SingDeck
+version: v0.12.0
+download: https://github.com/KnowSky404/SingDeck/releases/download/v0.12.0/singdeck.zip
+zip: singdeck.zip
+zip_sha256: fc72b446a6501cf4831bbc878a54977fd76a422b5f3bbc74cdf8cea8d5327b22
+license: AGPL-3.0-or-later (LICENSE from https://github.com/KnowSky404/SingDeck)
