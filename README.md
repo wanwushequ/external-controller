@@ -1,6 +1,6 @@
 # external-controller
 
-在线控制面板集合，每日自动同步上游最新版。
+Clash & sing-box 外部控制面板，每日自动同步上游最新版。
 
 | 面板 | 在线地址 | 上游项目 |
 | --- | --- | --- |
@@ -12,5 +12,6 @@
 | Razord-meta | https://external-controller.pages.dev/Razord-meta/ | [MetaCubeX/Razord-meta](https://github.com/MetaCubeX/Razord-meta) |
 | Yacd | https://external-controller.pages.dev/yacd/ | [haishanh/yacd](https://github.com/haishanh/yacd) |
 | sing-box Dashboard | https://external-controller.pages.dev/sing-box-dashboard/ | [SagerNet/sing-box-dashboard](https://github.com/SagerNet/sing-box-dashboard) |
+| SingDeck | https://external-controller.pages.dev/singdeck/ | [KnowSky404/SingDeck](https://github.com/KnowSky404/SingDeck) |
 
 各项目版权归原作者所有
