@@ -1,7 +1,7 @@
 project: Yacd-meta
 source: https://github.com/MetaCubeX/Yacd-meta
-version: gh-pages@077a418
+version: gh-pages@bc3ffa2
 download: https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip
 zip: gh-pages.zip
-zip_sha256: a6a4fdfa4ef6711b7ccdac1f73bc62313cb8cae38d8e533434ec7fcefd722687
+zip_sha256: 883f8f4e360b867f73f2c79db8c3f4940b872124977f31ec375bd59e3a6abe76
 license: MIT (LICENSE from https://github.com/haishanh/yacd)
